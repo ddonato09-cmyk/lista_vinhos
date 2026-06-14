@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lista de Vinhos</title>
+  <style>
+    :root {
+      --wine: #7b1e3a;
+      --wine-light: #a33055;
+      --gold: #c9a84c;
+      --bg: #faf6f0;
+      --card: #ffffff;
+      --text: #2c1a1a;
+      --muted: #7a6060;
+      --border: #e8ddd5;
+      --shadow: 0 2px 8px rgba(123,30,58,0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--wine) 0%, var(--wine-light) 100%);
+      color: white;
+      padding: 20px 16px 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      font-size: 0.78rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--wine);
+      border-top: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 8px;
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.65);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-bottom: 3px solid transparent;
+      letter-spacing: 0.3px;
+    }
+
+    .tab-btn.active {
+      color: white;
+      border-bottom-color: var(--gold);
+    }
+
+    .search-bar {
+      padding: 12px 16px;
+      background: white;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      position: sticky;
+      top: 88px;
+      z-index: 99;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .search-bar input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .search-bar input:focus {
+      border-color: var(--wine-light);
+    }
+
+    .search-bar input::placeholder {
+      color: #b09a9a;
+    }
+
+    .sort-btn {
+      padding: 10px 14px;
+      background: var(--wine);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .sort-btn:hover { background: var(--wine-light); }
+
+    .price-filter {
+      padding: 8px 16px 10px;
+      background: white;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: sticky;
+      top: 134px;
+      z-index: 98;
+    }
+
+    .price-filter label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .price-filter input[type="number"] {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      outline: none;
+      background: var(--bg);
+      color: var(--text);
+      min-width: 0;
+      transition: border-color 0.2s;
+    }
+
+    .price-filter input[type="number"]:focus {
+      border-color: var(--wine-light);
+    }
+
+    .price-filter input[type="number"]::placeholder {
+      color: #b09a9a;
+    }
+
+    .price-filter span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .stats-bar {
+      padding: 8px 16px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .wine-list {
+      padding: 8px 12px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .wine-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px 12px;
+      margin-bottom: 0;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--wine);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .wine-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .wine-price {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #2e7d32;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      grid-column: 1 / -1;
+    }
+
+    .no-results .icon { font-size: 2.5rem; margin-bottom: 8px; }
+    .no-results p { font-size: 0.9rem; }
+
+    .highlight {
+      background: rgba(201,168,76,0.35);
+      border-radius: 3px;
+      padding: 0 1px;
+    }
+
+    @media (min-width: 600px) {
+      .wine-list { padding: 12px 20px 32px; gap: 12px; }
+      .wine-card { padding: 14px 16px; }
+      .wine-name { font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🍷 Lista de Vinhos</h1>
+  <p>Preços em reais (R$)</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('all')">Todos os Vinhos</button>
+  <button class="tab-btn" onclick="switchTab('select')">Seleção Catena & Friends</button>
+</div>
+
+<div class="search-bar">
+  <input type="search" id="searchInput" placeholder="🔍 Buscar por nome..." oninput="filterList()" />
+  <button class="sort-btn" id="sortBtn" onclick="toggleSort()">Preço ↑</button>
+</div>
+
+<div class="price-filter">
+  <label>R$</label>
+  <input type="number" id="minPrice" placeholder="Mín" min="0" oninput="filterList()" />
+  <span>—</span>
+  <input type="number" id="maxPrice" placeholder="Máx" min="0" oninput="filterList()" />
+</div>
+
+<div class="stats-bar" id="statsBar">Carregando...</div>
+
+<div id="panel-all" class="tab-panel active">
+  <div class="wine-list" id="list-all"></div>
+</div>
+
+<div id="panel-select" class="tab-panel">
+  <div class="wine-list" id="list-select"></div>
+</div>
+
+<script>
+const WINES_RAW = [
+  ["Antucura Sv. Cabernet Franc", 100.48],
+  ["Antucura Sv. Cabernet Sauvignon", 100.48],
+  ["Antucura Sv. Malbec", 100.48],
+  ["Sunal Ilogico Criolla 750cc - SALTA", 103.09],
+  ["Sunal Ilogico Malbec 750cc - SALTA", 103.09],
+  ["Zuccardi Q Cabernet Franc", 103.22],
+  ["Zuccardi Q Cabernet Sauvignon", 103.22],
+  ["Zuccardi Q Chardonnay", 103.22],
+  ["Zuccardi Q Malbec", 103.22],
+  ["Calle Contastini Tocayos Cabernet Sauvignon - Cabernet Franc", 103.78],
+  ["Dv Catena Cabernet Cabernet", 105.00],
+  ["Rutini Coleccion Merlot", 105.17],
+  ["Fausto Cabernet Franc Malbec - Falasco wines", 107.69],
+  ["Fausto Malbec Falasco Wines", 107.69],
+  ["Las Canitas Familia Navarro Torre Sauvignon Blanc 750cc - CÓRDOBA", 109.13],
+  ["Mariflor Malbec - Michell Rolland", 109.38],
+  ["El Enemigo Bonarda", 109.50],
+  ["El Enemigo Cabernet Franc 750cc", 109.50],
+  ["El Enemigo Chardonnay", 109.50],
+  ["El Enemigo Malbec 750cc", 109.50],
+  ["Achaval Ferrer Cabernet Franc 750cc", 110.34],
+  ["Achaval Ferrer Cabernet Sauvignon 750cc", 110.34],
+  ["Achaval Ferrer Malbec 750cc", 110.34],
+  ["Achaval Ferrer Merlot", 110.34],
+  ["Achaval Ferrer Quimerino Blanco 750cc", 110.34],
+  ["Achaval Ferrer Quimerino Blend Tinto 750cc", 110.34],
+  ["Norton Lote Blanco", 110.50],
+  ["Trumpeter Malbec 1,5L", 110.63],
+  ["Numina Gran Corte", 111.03],
+  ["Norton Lote Negro Unique Edition", 111.31],
+  ["Aruma Malbec", 111.63],
+  ["San Pedro De Yacochuya Tinto", 111.88],
+  ["Durigutti Ediciones Unicas Blend Tinto", 112.22],
+  ["Marchiori & Barraud Mendoza Cabernet Sauvignon 750cc", 112.56],
+  ["Marchiori & Barraud Mendoza Malbec 750cc", 112.56],
+  ["Antucura Blend Selection", 113.29],
+  ["Alma Negra Chardonnay de Ernesto Catena", 114.38],
+  ["Piattelli SV Malbec Mdza", 115.00],
+  ["Piattelli SV Malbec Salta", 115.00],
+  ["Punta Corral Blend 750cc - JUJUY", 116.25],
+  ["Norton Altura White Blend", 116.69],
+  ["Puna Reserva Malbec", 118.31],
+  ["Luigi Bosca Rosado", 119.72],
+  ["Felino Chardonnay", 121.06],
+  ["Felino Malbec", 121.06],
+  ["Alma Negra Tinto de Ernesto Catena 750cc", 121.09],
+  ["Dv Catena Blanco Historico", 121.19],
+  ["Dv Catena Tinto Historico", 121.19],
+  ["Antonieta Rose (Falasco)", 121.44],
+  ["Vistalba Corte B", 122.84],
+  ["Angelica Zapata Cabernet Franc", 123.44],
+  ["Angelica Zapata Cabernet Sauvignon 750cc", 123.44],
+  ["Angelica Zapata Chardonnay 750cc", 123.44],
+  ["Angelica Zapata Merlot", 123.44],
+  ["Susana Balbo Signature Cabernet Sauvignon", 123.44],
+  ["Susana Balbo Torrontes", 123.44],
+  ["Susana Balbo Signature Malbec", 123.44],
+  ["La Azul Malbec Bag in Box 3L", 124.53],
+  ["Luigi Bosca DOC Sangre Malbec", 125.41],
+  ["Bressia Monteagrelo Cabernet Franc", 127.06],
+  ["Bressia Monteagrelo Cabernet Sauvignon", 127.06],
+  ["Bressia Monteagrelo Malbec", 127.06],
+  ["Bressia Monteagrelo Syrah", 127.06],
+  ["Carmelo Patti Cabernet Sauvignon", 128.13],
+  ["Carmelo Patti Malbec", 128.13],
+  ["Rutini Coleccion Chardonnay", 129.53],
+  ["Rutini Coleccion Cabernet Franc", 129.69],
+  ["Norton Lote Agrelo Malbec", 130.25],
+  ["Norton Lote Colonia Malbec 2021", 130.25],
+  ["Colosso Malbec - Colosso Wines", 134.19],
+  ["Escorihuela Gascon Pequeñas Producciones Cabernet Sauvignon", 134.50],
+  ["Escorihuela Gascon Pequeñas Producciones Chardonnay", 134.50],
+  ["Escorihuela Gascon Pequeñas Producciones Malbec", 134.50],
+  ["Escorihuela Gascon Pequeñas Producciones Pinot Noir", 134.50],
+  ["Escorihuela Gascon Pequeñas Producciones Cabernet Franc", 134.50],
+  ["Escorihuela Gascon Pequeñas Producciones Sauvignon Blanc", 134.50],
+  ["Escorihuela Gascon Pequeñas Producciones Syrah", 134.50],
+  ["Rutini Coleccion Cabernet Sauvignon", 137.69],
+  ["Angelica Zapata Malbec - Caja Carton", 138.28],
+  ["Pulenta Estate Cabernet Sauvignon", 139.75],
+  ["Pulenta Estate Malbec", 139.75],
+  ["Pulenta Estate Pinot Noir", 139.75],
+  ["Pulenta Estate Red Blend", 139.75],
+  ["Mariflor Pinot Noir - Michell Rolland", 139.84],
+  ["Claro Oscuro Gran Malbec 750cc", 144.59],
+  ["Claro Oscuro Gran Pinot Noir 750cc", 144.59],
+  ["Sikuri Syrah 750cc - JUJUY", 146.25],
+  ["Dv Catena Nicasia Cabernet Sauvignon", 148.75],
+  ["Zaha Cabernet Franc", 148.75],
+  ["Zaha Malbec", 148.75],
+  ["Las Canitas Juan Cruz Navarro Torre Gran Reserva Malbec 750cc - CÓRDOBA", 150.88],
+  ["Carmelo Patti Cabernet Franc", 150.97],
+  ["Luca Chardonnay 750cc", 153.13],
+  ["Luca Pinot Noir", 153.13],
+  ["Luca Syrah", 153.13],
+  ["Dv Catena Nicasia Malbec", 154.66],
+  ["Anaia Gran Assamblage", 162.22],
+  ["Angelica Zapata Malbec - Caja x 4 Madera", 162.44],
+  ["Las Canitas Vortice Pinot Noir de la Sierra 750cc - CÓRDOBA", 163.59],
+  ["Dv Catena Vineyard Adriana Malbec", 165.09],
+  ["Franc Dupont Cabernet Franc 750cc - JUJUY", 165.63],
+  ["Rutini Coleccion Malbec", 165.63],
+  ["Aminga Gran Vino Origen Blend - LA RIOJA", 166.06],
+  ["Tikal Amorio", 167.97],
+  ["Tikal Patriota", 167.97],
+  ["Barrabas Cabernet Franc", 170.22],
+  ["Siesta Malbec", 170.63],
+  ["Lui Harmony Cabernet Franc Agrelo (Gran Reserva)", 171.13],
+  ["Lui Harmony Gualtallary Malbec (Gran Reserva)", 171.13],
+  ["Lui Harmony Vista Flores Malbec (Gran Reserva)", 171.13],
+  ["Trapiche Gran Medalla Malbec", 173.01],
+  ["Luca Malbec 750cc", 173.44],
+  ["Tikal Jubilo", 175.78],
+  ["Tikal Natural", 175.78],
+  ["Hermandad Blend", 176.38],
+  ["Hermandad Chardonnay", 176.38],
+  ["Hermandad Malbec 750cc", 176.38],
+  ["Hermandad Merlot 750cc", 176.38],
+  ["Antucura Cuveé Vol de Nuit Blend", 178.16],
+  ["Antucura Cuveé Vol de Nuit Cabernet Franc", 178.16],
+  ["Kalos Cru Gran Malbec 750cc", 178.75],
+  ["Fin single vineyard Cabernet Franc", 180.63],
+  ["Fin single vineyard Malbec", 180.63],
+  ["Petit Caro - Laura Catena", 180.63],
+  ["Zuccardi Concreto", 182.56],
+  ["Zuccardi Emma", 182.56],
+  ["Zuccardi Tito", 182.56],
+  ["Homo Felix Gran Cabernet Sauvignon", 182.81],
+  ["Homo Felix Gran Malbec", 182.81],
+  ["Tundra - Ano 2018", 184.38],
+  ["Alma Negra Orange", 190.63],
+  ["Susana Balbo Rose", 190.63],
+  ["Susana Balbo Signature Brioso", 190.63],
+  ["Susana Balbo White Blend", 190.63],
+  ["Maldito Malbec - Colosso Wines", 191.78],
+  ["Mariflor Cabernet Sauvignon - Michell Rolland", 197.66],
+  ["Susana Balbo - Benmarco Expresivo", 199.31],
+  ["Rutini Coleccion Pinot Noir", 200.25],
+  ["Lupa Malbec 750cc", 200.94],
+  ["Homo Felix Gran Vin", 201.09],
+  ["Antucura Grand Vin", 201.36],
+  ["Cupra Gran Chardonnay", 202.50],
+  ["Bressia Lagrima De Canela", 210.81],
+  ["Bressia Profundo", 210.81],
+  ["Cinco Sentidos Gran Reserva", 216.22],
+  ["Pasacana Blend 750cc - JUJUY", 218.75],
+  ["Vinyes Ocults Gran Malbec", 226.88],
+  ["Dv Catena Antartida Malbec", 229.88],
+  ["Cocodrilo Blend - Cobos", 232.81],
+  ["Monte Quieto Enlace Blend", 232.88],
+  ["Montes Alpha Cabernet Sauvignon - CHILE", 234.00],
+  ["Montes Alpha Carmenere - CHILE", 234.00],
+  ["Montes Alpha Merlot - CHILE", 234.00],
+  ["Cupra Incoronata Rosé", 236.25],
+  ["Saint Felicien Rose", 237.50],
+  ["Jauría Blend - La Azul", 241.16],
+  ["Achaval Ferrer Quimera Blanco Blend 750cc", 247.25],
+  ["Achaval Ferrer Quimera Blend 750cc", 247.25],
+  ["La Azul GRAN Matilda Cabernet Franc", 247.41],
+  ["La Azul GRAN Matilda Malbec", 247.41],
+  ["La Azul GRAN Merlot", 247.41],
+  ["La Azul GRAN Reserva Blend", 247.41],
+  ["Zuccardi Jose", 250.43],
+  ["Gran Enemigo Cab. Franc Cepillo", 258.72],
+  ["Gran Enemigo Cab. Franc Chacayes", 258.72],
+  ["Gran Enemigo Cabernet Franc Agrelo", 258.72],
+  ["Gran Enemigo Corte", 258.72],
+  ["Bressia Piel Negra Pinot Noir", 260.03],
+  ["Las Canitas Vortice Sauvignon Blanc Reserva 750cc - CÓRDOBA", 261.25],
+  ["Nicola Catena Bonarda", 261.72],
+  ["Cupra Gran Malbec", 262.50],
+  ["Cupra Gran Pinot Noir", 262.50],
+  ["Gran Enemigo Cabernet Franc Gualtallary 2022", 263.88],
+  ["Cupra Gran Corte", 267.81],
+  ["Luigi Bosca - Los Nobles Doc", 272.53],
+  ["Lorca Inspirado Cabernet Franc", 277.94],
+  ["Lorca Inspirado Cabernet Sauvignon / Cabernet Franc", 277.94],
+  ["Lorca Inspirado Red Blend", 277.94],
+  ["Bramare Cabernet Sauvignon Lujan De Cuyo", 278.84],
+  ["Bramare Malbec Lujan De Cuyo", 278.84],
+  ["Bramare Malbec Valle de Uco", 278.84],
+  ["Montes Alpha Outers Limits Pinot Noir", 281.25],
+  ["Primus Malbec - Bga Salentein", 283.13],
+  ["Luca Beso De Dante", 285.00],
+  ["Montes Alpha Special Cuvee Sauvignon Blanc - CHILE", 287.13],
+  ["Las Canitas Flia Navarro Torre Gran Medalla Oro Blend 750cc - CÓRDOBA", 289.75],
+  ["Winemaker Bonarda - Falasco", 292.41],
+  ["Winemaker Cabernet Franc - Falasco", 292.41],
+  ["Winemaker Petit Verdot - Falasco", 292.41],
+  ["Winemaker Pinot Noir - Falasco", 292.41],
+  ["Malcriado - Mosquita Muerta", 294.84],
+  ["LTU Malbec Premium Valle de Uco", 295.00],
+  ["Las Perdices - Tinamu Gran Reserva 2019", 302.75],
+  ["Enrique Foster - Firmado Bonarda", 309.28],
+  ["Enrique Foster - Firmado Malbec", 309.28],
+  ["Yacochuya Malbec", 312.50],
+  ["Fin del Mundo Special Blend", 321.88],
+  ["Judas Malbec 750cc", 321.88],
+  ["Rutini Antologia XXXVIII (38)", 323.63],
+  ["Bressano Chardonnay - Falasco Wines", 330.31],
+  ["Bressano Malbec - Falasco Wines", 330.31],
+  ["Vistalba Corte A", 333.34],
+  ["Bianchi Maria Carmen Chardonnay", 341.25],
+  ["Malbec Argentino 750cc de Catena Zapata 2023 - Madera x6", 343.13],
+  ["Pasacana Integral 750cc - JUJUY", 357.50],
+  ["Birth Cabernet Argentino - Catena Zapata", 363.63],
+  ["Nicolas Catena Zapata 2021", 371.88],
+  ["Judas Blend 750cc", 391.75],
+  ["Antucura Colección Blend", 393.10],
+  ["Antucura Colección Cabernet Franc", 393.10],
+  ["Bressia Conjuro", 394.38],
+  ["Tapiz - Black Tears", 396.56],
+  ["Pulenta Estate Gran Cabernet Franc", 402.19],
+  ["Pulenta Estate Gran Cabernet Sauvignon", 402.19],
+  ["Pulenta Estate Gran Malbec", 402.19],
+  ["Pulenta Estate Gran Merlot", 402.19],
+  ["Pulenta Estate Gran Pinot Noir", 402.19],
+  ["Malbec Argentino 750cc de Catena Zapata 2022 - Madera x 4", 412.50],
+  ["Malbec Argentino 750cc de Catena Zapata 2022 - Madera x6", 412.50],
+  ["Antucura Colección Merlot", 415.63],
+  ["Alma Negra Tinto de Ernesto Catena 1,5L - MAGNUM", 434.38],
+  ["Montes Alpha Cabernet Sauvignon - (madera 30 anos) CHILE", 439.47],
+  ["Tapiz - Las Notas", 442.50],
+  ["Tapiz - Retrato", 442.50],
+  ["Achaval Ferrer Singular Carmenere 750cc", 475.97],
+  ["Achaval Ferrer Singular Chardonnay 750cc", 475.97],
+  ["Achaval Ferrer Singular Merlot 750cc", 475.97],
+  ["Achaval Ferrer Singular Petit Verdot 750cc", 475.97],
+  ["Achaval Ferrer Singular Syrah 750cc", 475.97],
+  ["Enzo Bianchi Corte", 496.88],
+  ["Enzo Bianchi Malbec", 496.88]
+];
+
+// Keywords for the selection list
+const SELECT_KEYWORDS = ["catena", "enemigo", "luca", "zapata", "angelica", "alma negra"];
+
+// Build data objects
+const allWines = WINES_RAW.map(r => ({ name: r[0], brl: r[1] }));
+
+const selectWines = allWines.filter(w => {
+  const lower = w.name.toLowerCase();
+  return SELECT_KEYWORDS.some(k => lower.includes(k));
+});
+
+// State
+let sortDir = 'asc';
+let currentTab = 'all';
+
+function fmt_brl(n) {
+  return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function highlight(text, query) {
+  if (!query) return text;
+  const words = query.trim().split(/\s+/).filter(Boolean);
+  let result = text;
+  words.forEach(word => {
+    const re = new RegExp('(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+    result = result.replace(re, '<span class="highlight">$1</span>');
+  });
+  return result;
+}
+
+function buildCards(wines, query) {
+  if (wines.length === 0) {
+    return `<div class="no-results">
+      <div class="icon">🍾</div>
+      <p>Nenhum vinho encontrado para "<strong>${query}</strong>"</p>
+    </div>`;
+  }
+
+  return wines.map(w => {
+    const nameHtml = highlight(w.name, query);
+    return `<div class="wine-card">
+      <div class="wine-name">${nameHtml}</div>
+      <div class="wine-price">${fmt_brl(w.brl)}</div>
+    </div>`;
+  }).join('');
+}
+
+function getFilteredSorted(source, query) {
+  let list = source.slice();
+
+  // Text filter
+  if (query) {
+    const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    list = list.filter(w => words.every(word => w.name.toLowerCase().includes(word)));
+  }
+
+  // Price range filter
+  const minVal = parseFloat(document.getElementById('minPrice').value);
+  const maxVal = parseFloat(document.getElementById('maxPrice').value);
+  if (!isNaN(minVal)) list = list.filter(w => w.brl >= minVal);
+  if (!isNaN(maxVal)) list = list.filter(w => w.brl <= maxVal);
+
+  // Sort
+  list.sort((a, b) => sortDir === 'asc' ? a.brl - b.brl : b.brl - a.brl);
+  return list;
+}
+
+function filterList() {
+  const query = document.getElementById('searchInput').value;
+  const source = currentTab === 'all' ? allWines : selectWines;
+  const listId = currentTab === 'all' ? 'list-all' : 'list-select';
+
+  const filtered = getFilteredSorted(source, query);
+  document.getElementById(listId).innerHTML = buildCards(filtered, query);
+
+  const total = source.length;
+  const shown = filtered.length;
+  document.getElementById('statsBar').textContent =
+    shown === total
+      ? `${total} vinhos`
+      : `${shown} de ${total} vinhos`;
+}
+
+function toggleSort() {
+  sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+  document.getElementById('sortBtn').textContent = sortDir === 'asc' ? 'Preço ↑' : 'Preço ↓';
+  filterList();
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', (i === 0 && tab === 'all') || (i === 1 && tab === 'select'));
+  });
+  document.getElementById('panel-all').classList.toggle('active', tab === 'all');
+  document.getElementById('panel-select').classList.toggle('active', tab === 'select');
+  document.getElementById('searchInput').value = '';
+  document.getElementById('minPrice').value = '';
+  document.getElementById('maxPrice').value = '';
+  filterList();
+}
+
+// Init
+filterList();
+</script>
+</body>
+</html>

@@ -1,612 +1,376 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lista de Vinhos</title>
-  <style>
-    :root {
-      --wine: #7b1e3a;
-      --wine-light: #a33055;
-      --gold: #c9a84c;
-      --bg: #faf6f0;
-      --card: #ffffff;
-      --text: #2c1a1a;
-      --muted: #7a6060;
-      --border: #e8ddd5;
-      --shadow: 0 2px 8px rgba(123,30,58,0.10);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    header {
-      background: linear-gradient(135deg, var(--wine) 0%, var(--wine-light) 100%);
-      color: white;
-      padding: 20px 16px 16px;
-      text-align: center;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.2);
-    }
-
-    header h1 {
-      font-size: 1.4rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
-
-    header p {
-      font-size: 0.78rem;
-      opacity: 0.85;
-      margin-top: 2px;
-    }
-
-    .tabs {
-      display: flex;
-      background: var(--wine);
-      border-top: 1px solid rgba(255,255,255,0.15);
-    }
-
-    .tab-btn {
-      flex: 1;
-      padding: 10px 8px;
-      background: transparent;
-      border: none;
-      color: rgba(255,255,255,0.65);
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      border-bottom: 3px solid transparent;
-      letter-spacing: 0.3px;
-    }
-
-    .tab-btn.active {
-      color: white;
-      border-bottom-color: var(--gold);
-    }
-
-    .search-bar {
-      padding: 12px 16px;
-      background: white;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      position: sticky;
-      top: 88px;
-      z-index: 99;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-    }
-
-    .search-bar input {
-      flex: 1;
-      padding: 10px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s;
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    .search-bar input:focus {
-      border-color: var(--wine-light);
-    }
-
-    .search-bar input::placeholder {
-      color: #b09a9a;
-    }
-
-    .sort-btn {
-      padding: 10px 14px;
-      background: var(--wine);
-      color: white;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.2s;
-    }
-
-    .sort-btn:hover { background: var(--wine-light); }
-
-    .price-filter {
-      padding: 8px 16px 10px;
-      background: white;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      position: sticky;
-      top: 134px;
-      z-index: 98;
-    }
-
-    .price-filter label {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .price-filter input[type="number"] {
-      flex: 1;
-      padding: 8px 10px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.88rem;
-      outline: none;
-      background: var(--bg);
-      color: var(--text);
-      min-width: 0;
-      transition: border-color 0.2s;
-    }
-
-    .price-filter input[type="number"]:focus {
-      border-color: var(--wine-light);
-    }
-
-    .price-filter input[type="number"]::placeholder {
-      color: #b09a9a;
-    }
-
-    .price-filter span {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .stats-bar {
-      padding: 8px 16px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .wine-list {
-      padding: 8px 12px 24px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    .wine-card {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 12px 12px;
-      margin-bottom: 0;
-      box-shadow: var(--shadow);
-      border-left: 4px solid var(--wine);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .wine-name {
-      font-size: 0.82rem;
-      font-weight: 600;
-      line-height: 1.35;
-      color: var(--text);
-      margin-bottom: 8px;
-    }
-
-    .wine-price {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #2e7d32;
-    }
-
-    .no-results {
-      text-align: center;
-      padding: 48px 20px;
-      color: var(--muted);
-      grid-column: 1 / -1;
-    }
-
-    .no-results .icon { font-size: 2.5rem; margin-bottom: 8px; }
-    .no-results p { font-size: 0.9rem; }
-
-    .highlight {
-      background: rgba(201,168,76,0.35);
-      border-radius: 3px;
-      padding: 0 1px;
-    }
-
-    @media (min-width: 600px) {
-      .wine-list { padding: 12px 20px 32px; gap: 12px; }
-      .wine-card { padding: 14px 16px; }
-      .wine-name { font-size: 0.9rem; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Lista de Vinhos</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#faf6f0;color:#2c1a1a;min-height:100vh}
+input[name="tab"]{display:none}
+.hdr{background:linear-gradient(135deg,#7b1e3a,#a33055);color:#fff;padding:18px 16px 14px;text-align:center}
+.hdr h1{font-size:1.3rem;font-weight:700}
+.hdr p{font-size:.75rem;opacity:.8;margin-top:3px}
+.tabs{display:flex;background:#7b1e3a;border-top:1px solid rgba(255,255,255,.15)}
+.tabs label{flex:1;padding:11px 8px;color:rgba(255,255,255,.6);font-size:.78rem;font-weight:600;text-align:center;cursor:pointer;border-bottom:3px solid transparent;display:block}
+#ta:checked ~ .tabs label[for="ta"],#ts:checked ~ .tabs label[for="ts"]{color:#fff;border-bottom-color:#c9a84c}
+.wa,.ws{display:none}
+#ta:checked ~ .wa{display:block}
+#ts:checked ~ .ws{display:block}
+.ctrl{background:#fff;border-bottom:1px solid #e8ddd5;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.qinput{width:100%;padding:9px 12px;border:1.5px solid #e8ddd5;border-radius:9px;font-size:.9rem;background:#faf6f0;color:#2c1a1a;outline:none}
+.qinput:focus{border-color:#a33055}
+.prow{display:flex;align-items:center;gap:6px}
+.prow span{font-size:.8rem;color:#7a6060;white-space:nowrap}
+.pinput{flex:1;padding:8px 10px;border:1.5px solid #e8ddd5;border-radius:9px;font-size:.88rem;background:#faf6f0;color:#2c1a1a;outline:none;min-width:0}
+.pinput:focus{border-color:#a33055}
+.brow select{width:100%;padding:8px 10px;border:1.5px solid #e8ddd5;border-radius:9px;font-size:.88rem;background:#faf6f0;color:#2c1a1a;outline:none}
+.stats{font-size:.73rem;color:#7a6060}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:10px 12px 32px}
+.card{background:#fff;border-radius:10px;padding:10px;border-left:4px solid #7b1e3a;box-shadow:0 1px 5px rgba(123,30,58,.09);display:flex;flex-direction:column;gap:5px}
+.n{font-size:.78rem;font-weight:600;line-height:1.3;color:#2c1a1a}
+.p{font-size:.92rem;font-weight:700;color:#2e7d32}
+@media(min-width:560px){.grid{grid-template-columns:1fr 1fr 1fr}.n{font-size:.84rem}}
+</style>
 </head>
 <body>
 
-<header>
-  <h1>🍷 Lista de Vinhos</h1>
-  <p>Preços em reais (R$)</p>
-</header>
+<input type="radio" name="tab" id="ta" checked>
+<input type="radio" name="tab" id="ts">
+
+<div class="hdr">
+  <h1>&#127863; Lista de Vinhos</h1>
+  <p>Preco em reais (R$)</p>
+</div>
 
 <div class="tabs">
-  <button class="tab-btn active" onclick="switchTab('all')">Todos os Vinhos</button>
-  <button class="tab-btn" onclick="switchTab('select')">Seleção Catena & Friends</button>
+  <label for="ta">Todos os Vinhos (190)</label>
+  <label for="ts">Catena &amp; Friends (35)</label>
 </div>
 
-<div class="search-bar">
-  <input type="search" id="searchInput" placeholder="🔍 Buscar por nome..." oninput="filterList()" />
-  <button class="sort-btn" id="sortBtn" onclick="toggleSort()">Preço ↑</button>
+<div class="wa">
+  <div class="ctrl">
+    <input type="search" class="qinput" id="q-a" placeholder="&#128269; buscar por nome..." oninput="filt('a')">
+    <div class="prow">
+      <span>R$</span>
+      <input type="number" class="pinput" id="pmin-a" placeholder="Min" oninput="filt('a')">
+      <span>&#8212;</span>
+      <input type="number" class="pinput" id="pmax-a" placeholder="Max" oninput="filt('a')">
+    </div>
+    <div class="brow">
+      <select id="bsel-a" onchange="filt('a')">
+        <option value="">Todas as faixas</option>
+<option value="af1">ate R$150 (49)</option>
+<option value="af2">R$150-200 (42)</option>
+<option value="af3">R$200-300 (51)</option>
+<option value="af4">R$300-400 (36)</option>
+<option value="af5">R$400-500 (12)</option>
+      </select>
+    </div>
+    <div class="stats" id="st-a">190 vinhos</div>
+  </div>
+  <div class="grid" id="g-a">
+<div class="card af1" data-n="zuccardi q cabernet franc" data-p="125.00"><span class="n">Zuccardi Q Cabernet Franc</span><span class="p">R$ 125.00</span></div>
+<div class="card af1" data-n="zuccardi q cabernet sauvignon" data-p="125.00"><span class="n">Zuccardi Q Cabernet Sauvignon</span><span class="p">R$ 125.00</span></div>
+<div class="card af1" data-n="zuccardi q chardonnay" data-p="125.00"><span class="n">Zuccardi Q Chardonnay</span><span class="p">R$ 125.00</span></div>
+<div class="card af1" data-n="zuccardi q malbec" data-p="125.00"><span class="n">Zuccardi Q Malbec</span><span class="p">R$ 125.00</span></div>
+<div class="card af1" data-n="calle contastini tocayos cabernet sauvignon - cabernet franc" data-p="125.00"><span class="n">Calle Contastini Tocayos Cabernet Sauvignon - Cabernet Franc</span><span class="p">R$ 125.00</span></div>
+<div class="card af1" data-n="dv catena cabernet cabernet" data-p="125.00"><span class="n">Dv Catena Cabernet Cabernet</span><span class="p">R$ 125.00</span></div>
+<div class="card af1" data-n="rutini coleccion merlot" data-p="125.00"><span class="n">Rutini Coleccion Merlot</span><span class="p">R$ 125.00</span></div>
+<div class="card af1" data-n="fausto cabernet franc malbec - falasco wines" data-p="130.00"><span class="n">Fausto Cabernet Franc Malbec - Falasco wines</span><span class="p">R$ 130.00</span></div>
+<div class="card af1" data-n="fausto malbec falasco wines" data-p="130.00"><span class="n">Fausto Malbec Falasco Wines</span><span class="p">R$ 130.00</span></div>
+<div class="card af1" data-n="mariflor malbec - michell rolland" data-p="130.00"><span class="n">Mariflor Malbec - Michell Rolland</span><span class="p">R$ 130.00</span></div>
+<div class="card af1" data-n="el enemigo bonarda" data-p="130.00"><span class="n">El Enemigo Bonarda</span><span class="p">R$ 130.00</span></div>
+<div class="card af1" data-n="el enemigo cabernet franc 750cc" data-p="130.00"><span class="n">El Enemigo Cabernet Franc 750cc</span><span class="p">R$ 130.00</span></div>
+<div class="card af1" data-n="el enemigo chardonnay" data-p="130.00"><span class="n">El Enemigo Chardonnay</span><span class="p">R$ 130.00</span></div>
+<div class="card af1" data-n="el enemigo malbec 750 cc" data-p="130.00"><span class="n">El Enemigo Malbec 750 cc</span><span class="p">R$ 130.00</span></div>
+<div class="card af1" data-n="achaval ferrer cabernet franc 750cc" data-p="135.00"><span class="n">Achaval Ferrer Cabernet Franc 750cc</span><span class="p">R$ 135.00</span></div>
+<div class="card af1" data-n="achaval ferrer cabernet sauvignon 750cc" data-p="135.00"><span class="n">Achaval Ferrer Cabernet Sauvignon 750cc</span><span class="p">R$ 135.00</span></div>
+<div class="card af1" data-n="achaval ferrer malbec 750cc" data-p="135.00"><span class="n">Achaval Ferrer Malbec 750cc</span><span class="p">R$ 135.00</span></div>
+<div class="card af1" data-n="achaval ferrer merlot" data-p="135.00"><span class="n">Achaval Ferrer Merlot</span><span class="p">R$ 135.00</span></div>
+<div class="card af1" data-n="achaval ferrer quimerino blanco 750cc" data-p="135.00"><span class="n">Achaval Ferrer Quimerino Blanco 750cc</span><span class="p">R$ 135.00</span></div>
+<div class="card af1" data-n="achaval ferrer quimerino blend tinto 750cc" data-p="135.00"><span class="n">Achaval Ferrer Quimerino Blend Tinto 750cc</span><span class="p">R$ 135.00</span></div>
+<div class="card af1" data-n="norton lote blanco" data-p="135.00"><span class="n">Norton Lote Blanco</span><span class="p">R$ 135.00</span></div>
+<div class="card af1" data-n="numina gran corte" data-p="135.00"><span class="n">Numina Gran Corte</span><span class="p">R$ 135.00</span></div>
+<div class="card af1" data-n="norton lote negro unique edition" data-p="135.00"><span class="n">Norton Lote Negro Unique Edition</span><span class="p">R$ 135.00</span></div>
+<div class="card af1" data-n="aruma malbec" data-p="135.00"><span class="n">Aruma Malbec</span><span class="p">R$ 135.00</span></div>
+<div class="card af1" data-n="san pedro de yacochuya tinto" data-p="135.00"><span class="n">San Pedro De Yacochuya Tinto</span><span class="p">R$ 135.00</span></div>
+<div class="card af1" data-n="durigutti ediciones unicas blend tinto" data-p="135.00"><span class="n">Durigutti Ediciones Unicas Blend Tinto</span><span class="p">R$ 135.00</span></div>
+<div class="card af1" data-n="marchiori &amp; barraud mendoza cabernet sauvignon 750cc" data-p="135.00"><span class="n">Marchiori &amp; Barraud Mendoza Cabernet Sauvignon 750cc</span><span class="p">R$ 135.00</span></div>
+<div class="card af1" data-n="marchiori &amp; barraud mendoza malbec 750cc" data-p="135.00"><span class="n">Marchiori &amp; Barraud Mendoza Malbec 750cc</span><span class="p">R$ 135.00</span></div>
+<div class="card af1" data-n="alma negra chardonnay de ernesto catena" data-p="140.00"><span class="n">Alma Negra Chardonnay de Ernesto Catena</span><span class="p">R$ 140.00</span></div>
+<div class="card af1" data-n="piattelli sv malbec mdza" data-p="140.00"><span class="n">Piattelli SV Malbec Mdza</span><span class="p">R$ 140.00</span></div>
+<div class="card af1" data-n="norton altura white blend" data-p="140.00"><span class="n">Norton Altura White Blend</span><span class="p">R$ 140.00</span></div>
+<div class="card af1" data-n="puna reserva malbec" data-p="140.00"><span class="n">Puna Reserva Malbec</span><span class="p">R$ 140.00</span></div>
+<div class="card af1" data-n="luigi bosca rosado" data-p="145.00"><span class="n">Luigi Bosca Rosado</span><span class="p">R$ 145.00</span></div>
+<div class="card af1" data-n="felino chardonnay" data-p="145.00"><span class="n">Felino Chardonnay</span><span class="p">R$ 145.00</span></div>
+<div class="card af1" data-n="felino malbec" data-p="145.00"><span class="n">Felino Malbec</span><span class="p">R$ 145.00</span></div>
+<div class="card af1" data-n="alma negra tinto de ernesto catena 750cc" data-p="145.00"><span class="n">Alma Negra Tinto de Ernesto Catena 750cc</span><span class="p">R$ 145.00</span></div>
+<div class="card af1" data-n="dv catena blanco historico -" data-p="145.00"><span class="n">Dv Catena Blanco Historico -</span><span class="p">R$ 145.00</span></div>
+<div class="card af1" data-n="dv catena tinto historico -" data-p="145.00"><span class="n">Dv Catena Tinto Historico -</span><span class="p">R$ 145.00</span></div>
+<div class="card af1" data-n="antonieta rose (falasco)" data-p="145.00"><span class="n">Antonieta Rose (Falasco)</span><span class="p">R$ 145.00</span></div>
+<div class="card af1" data-n="vistalba corte b" data-p="150.00"><span class="n">Vistalba Corte B</span><span class="p">R$ 150.00</span></div>
+<div class="card af1" data-n="angelica zapata cabernet franc" data-p="150.00"><span class="n">Angelica Zapata Cabernet Franc</span><span class="p">R$ 150.00</span></div>
+<div class="card af1" data-n="angelica zapata cabernet sauvignon750cc" data-p="150.00"><span class="n">Angelica Zapata Cabernet Sauvignon750cc</span><span class="p">R$ 150.00</span></div>
+<div class="card af1" data-n="angelica zapata chardonnay 750cc" data-p="150.00"><span class="n">Angelica Zapata Chardonnay 750cc</span><span class="p">R$ 150.00</span></div>
+<div class="card af1" data-n="angelica zapata merlot" data-p="150.00"><span class="n">Angelica Zapata Merlot</span><span class="p">R$ 150.00</span></div>
+<div class="card af1" data-n="susana balbo signature cabernet sauvignon" data-p="150.00"><span class="n">Susana Balbo Signature Cabernet Sauvignon</span><span class="p">R$ 150.00</span></div>
+<div class="card af1" data-n="susana balbo torrontes" data-p="150.00"><span class="n">Susana Balbo Torrontes</span><span class="p">R$ 150.00</span></div>
+<div class="card af1" data-n="susana blabo signature malbec" data-p="150.00"><span class="n">Susana Blabo Signature Malbec</span><span class="p">R$ 150.00</span></div>
+<div class="card af1" data-n="la azul malbec bag in box 3l" data-p="150.00"><span class="n">La Azul Malbec Bag in Box 3L</span><span class="p">R$ 150.00</span></div>
+<div class="card af1" data-n="luigi bosca doc sangre malbec" data-p="150.00"><span class="n">Luigi Bosca DOC Sangre Malbec</span><span class="p">R$ 150.00</span></div>
+<div class="card af2" data-n="bressia monteagrelo cabernet franc" data-p="155.00"><span class="n">Bressia Monteagrelo Cabernet Franc</span><span class="p">R$ 155.00</span></div>
+<div class="card af2" data-n="bressia monteagrelo cabernet sauvignon" data-p="155.00"><span class="n">Bressia Monteagrelo Cabernet Sauvignon</span><span class="p">R$ 155.00</span></div>
+<div class="card af2" data-n="bressia monteagrelo malbec" data-p="155.00"><span class="n">Bressia Monteagrelo Malbec</span><span class="p">R$ 155.00</span></div>
+<div class="card af2" data-n="bressia monteagrelo syrah" data-p="155.00"><span class="n">Bressia Monteagrelo Syrah</span><span class="p">R$ 155.00</span></div>
+<div class="card af2" data-n="carmelo patti cabernet sauvignon" data-p="155.00"><span class="n">Carmelo Patti Cabernet Sauvignon</span><span class="p">R$ 155.00</span></div>
+<div class="card af2" data-n="carmelo patti malbec" data-p="155.00"><span class="n">Carmelo Patti Malbec</span><span class="p">R$ 155.00</span></div>
+<div class="card af2" data-n="rutini coleccion chardonnay" data-p="155.00"><span class="n">Rutini Coleccion Chardonnay</span><span class="p">R$ 155.00</span></div>
+<div class="card af2" data-n="rutini coleccion cabernet franc" data-p="155.00"><span class="n">Rutini Coleccion Cabernet Franc</span><span class="p">R$ 155.00</span></div>
+<div class="card af2" data-n="norton lote agrelo malbec" data-p="155.00"><span class="n">Norton Lote Agrelo Malbec</span><span class="p">R$ 155.00</span></div>
+<div class="card af2" data-n="norton lote colonia malbec 2021" data-p="155.00"><span class="n">Norton Lote Colonia Malbec 2021</span><span class="p">R$ 155.00</span></div>
+<div class="card af2" data-n="colosso malbec - colosso wines" data-p="160.00"><span class="n">Colosso Malbec - Colosso Wines</span><span class="p">R$ 160.00</span></div>
+<div class="card af2" data-n="escorihuela gascon pequeñas producciones cabernet sauvignon" data-p="160.00"><span class="n">Escorihuela Gascon Pequeñas Producciones Cabernet Sauvignon</span><span class="p">R$ 160.00</span></div>
+<div class="card af2" data-n="escorihuela gascon pequeñas producciones chardonnay" data-p="160.00"><span class="n">Escorihuela Gascon Pequeñas Producciones Chardonnay</span><span class="p">R$ 160.00</span></div>
+<div class="card af2" data-n="escorihuela gascon pequeñas producciones malbec" data-p="160.00"><span class="n">Escorihuela Gascon Pequeñas Producciones Malbec</span><span class="p">R$ 160.00</span></div>
+<div class="card af2" data-n="escorihuela gascon pequeñas producciones pinot noir" data-p="160.00"><span class="n">Escorihuela Gascon Pequeñas Producciones Pinot Noir</span><span class="p">R$ 160.00</span></div>
+<div class="card af2" data-n="escorihuela gascon pequeñas producciones cabernet franc" data-p="160.00"><span class="n">Escorihuela Gascon Pequeñas Producciones Cabernet Franc</span><span class="p">R$ 160.00</span></div>
+<div class="card af2" data-n="escorihuela gascon pequeñas producciones sauvignon blanc" data-p="160.00"><span class="n">Escorihuela Gascon Pequeñas Producciones Sauvignon Blanc</span><span class="p">R$ 160.00</span></div>
+<div class="card af2" data-n="escorihuela gascon pequeñas producciones syrah" data-p="160.00"><span class="n">Escorihuela Gascon Pequeñas Producciones Syrah</span><span class="p">R$ 160.00</span></div>
+<div class="card af2" data-n="rutini coleccion cabernet sauvignon" data-p="165.00"><span class="n">Rutini Coleccion Cabernet Sauvignon</span><span class="p">R$ 165.00</span></div>
+<div class="card af2" data-n="angelica zapata malbec - caja carton" data-p="165.00"><span class="n">Angelica Zapata Malbec - Caja Carton</span><span class="p">R$ 165.00</span></div>
+<div class="card af2" data-n="pulenta estate cabernet sauvignon" data-p="170.00"><span class="n">Pulenta Estate Cabernet Sauvignon</span><span class="p">R$ 170.00</span></div>
+<div class="card af2" data-n="pulenta estate malbec" data-p="170.00"><span class="n">Pulenta Estate Malbec</span><span class="p">R$ 170.00</span></div>
+<div class="card af2" data-n="pulenta estate pinot noir" data-p="170.00"><span class="n">Pulenta Estate Pinot Noir</span><span class="p">R$ 170.00</span></div>
+<div class="card af2" data-n="pulenta estate red blend" data-p="170.00"><span class="n">Pulenta Estate Red Blend</span><span class="p">R$ 170.00</span></div>
+<div class="card af2" data-n="mariflor pinot noir - michell rolland" data-p="170.00"><span class="n">Mariflor Pinot Noir - Michell Rolland</span><span class="p">R$ 170.00</span></div>
+<div class="card af2" data-n="claro oscuro gran malbec 750cc" data-p="175.00"><span class="n">Claro Oscuro Gran Malbec 750cc</span><span class="p">R$ 175.00</span></div>
+<div class="card af2" data-n="claro oscuro gran pinot noir750cc" data-p="175.00"><span class="n">Claro Oscuro Gran Pinot Noir750cc</span><span class="p">R$ 175.00</span></div>
+<div class="card af2" data-n="dv catena nicasia cabernet sauvignon" data-p="180.00"><span class="n">Dv Catena Nicasia Cabernet Sauvignon</span><span class="p">R$ 180.00</span></div>
+<div class="card af2" data-n="zaha cabernet franc" data-p="180.00"><span class="n">Zaha Cabernet Franc</span><span class="p">R$ 180.00</span></div>
+<div class="card af2" data-n="zaha malbec" data-p="180.00"><span class="n">Zaha Malbec</span><span class="p">R$ 180.00</span></div>
+<div class="card af2" data-n="carmelo patti cabernet franc" data-p="180.00"><span class="n">Carmelo Patti Cabernet Franc</span><span class="p">R$ 180.00</span></div>
+<div class="card af2" data-n="luca chardonnay 750cc" data-p="185.00"><span class="n">Luca Chardonnay 750cc</span><span class="p">R$ 185.00</span></div>
+<div class="card af2" data-n="luca pinot noir" data-p="185.00"><span class="n">Luca Pinot Noir</span><span class="p">R$ 185.00</span></div>
+<div class="card af2" data-n="luca syrah" data-p="185.00"><span class="n">Luca Syrah</span><span class="p">R$ 185.00</span></div>
+<div class="card af2" data-n="dv catena nicasia malbec" data-p="185.00"><span class="n">Dv Catena Nicasia Malbec</span><span class="p">R$ 185.00</span></div>
+<div class="card af2" data-n="anaia gran assamblage" data-p="195.00"><span class="n">Anaia Gran Assamblage</span><span class="p">R$ 195.00</span></div>
+<div class="card af2" data-n="angelica zapata malbec - caja x 4 madera" data-p="195.00"><span class="n">Angelica Zapata Malbec - Caja x 4 Madera</span><span class="p">R$ 195.00</span></div>
+<div class="card af2" data-n="dv catena vineyard adriana malbec" data-p="200.00"><span class="n">Dv Catena Vineyard Adriana Malbec</span><span class="p">R$ 200.00</span></div>
+<div class="card af2" data-n="rutini coleccion malbec" data-p="200.00"><span class="n">Rutini Coleccion Malbec</span><span class="p">R$ 200.00</span></div>
+<div class="card af2" data-n="aminga gran vino origen blend - la rioja" data-p="200.00"><span class="n">Aminga Gran Vino Origen Blend - LA RIOJA</span><span class="p">R$ 200.00</span></div>
+<div class="card af2" data-n="tikal amorio" data-p="200.00"><span class="n">Tikal Amorio</span><span class="p">R$ 200.00</span></div>
+<div class="card af2" data-n="tikal patriota" data-p="200.00"><span class="n">Tikal Patriota</span><span class="p">R$ 200.00</span></div>
+<div class="card af3" data-n="barrabas cabernet franc" data-p="205.00"><span class="n">Barrabas Cabernet Franc</span><span class="p">R$ 205.00</span></div>
+<div class="card af3" data-n="siesta malbec" data-p="205.00"><span class="n">Siesta Malbec</span><span class="p">R$ 205.00</span></div>
+<div class="card af3" data-n="lui harmony cabernet franc agrelo (nuevo gran reserva)" data-p="205.00"><span class="n">Lui Harmony Cabernet Franc Agrelo (nuevo Gran Reserva)</span><span class="p">R$ 205.00</span></div>
+<div class="card af3" data-n="lui harmony gualtallary malbec (nuevo gran reserva)" data-p="205.00"><span class="n">Lui Harmony Gualtallary Malbec (nuevo Gran Reserva)</span><span class="p">R$ 205.00</span></div>
+<div class="card af3" data-n="lui harmony vista flores malbec (nuevo gran reserva)" data-p="205.00"><span class="n">Lui Harmony Vista Flores Malbec (nuevo Gran Reserva)</span><span class="p">R$ 205.00</span></div>
+<div class="card af3" data-n="trapiche gran medalla malbec" data-p="205.00"><span class="n">Trapiche Gran Medalla Malbec</span><span class="p">R$ 205.00</span></div>
+<div class="card af3" data-n="luca malbec 750cc" data-p="210.00"><span class="n">Luca Malbec 750cc</span><span class="p">R$ 210.00</span></div>
+<div class="card af3" data-n="tikal jubilo" data-p="210.00"><span class="n">Tikal Jubilo</span><span class="p">R$ 210.00</span></div>
+<div class="card af3" data-n="tikal natural" data-p="210.00"><span class="n">Tikal Natural</span><span class="p">R$ 210.00</span></div>
+<div class="card af3" data-n="hermandad blend" data-p="210.00"><span class="n">Hermandad Blend</span><span class="p">R$ 210.00</span></div>
+<div class="card af3" data-n="hermandad chardonnay" data-p="210.00"><span class="n">Hermandad Chardonnay</span><span class="p">R$ 210.00</span></div>
+<div class="card af3" data-n="hermandad malbec 750cc" data-p="210.00"><span class="n">Hermandad Malbec 750cc</span><span class="p">R$ 210.00</span></div>
+<div class="card af3" data-n="hermandad merlot 750cc" data-p="210.00"><span class="n">Hermandad Merlot 750cc</span><span class="p">R$ 210.00</span></div>
+<div class="card af3" data-n="kalos cru gran malbec 750cc" data-p="215.00"><span class="n">Kalos Cru Gran Malbec 750cc</span><span class="p">R$ 215.00</span></div>
+<div class="card af3" data-n="fin single vineyard cabernet franc" data-p="215.00"><span class="n">Fin single vineyard Cabernet Franc</span><span class="p">R$ 215.00</span></div>
+<div class="card af3" data-n="fin single vineyard malbec" data-p="215.00"><span class="n">Fin single vineyard Malbec</span><span class="p">R$ 215.00</span></div>
+<div class="card af3" data-n="petit caro - laura catena" data-p="215.00"><span class="n">Petit Caro - Laura Catena</span><span class="p">R$ 215.00</span></div>
+<div class="card af3" data-n="zuccardi concreto" data-p="220.00"><span class="n">Zuccardi Concreto</span><span class="p">R$ 220.00</span></div>
+<div class="card af3" data-n="zuccardi emma" data-p="220.00"><span class="n">Zuccardi Emma</span><span class="p">R$ 220.00</span></div>
+<div class="card af3" data-n="zuccardi tito" data-p="220.00"><span class="n">Zuccardi Tito</span><span class="p">R$ 220.00</span></div>
+<div class="card af3" data-n="homo felix gran cabernet sauvignon" data-p="220.00"><span class="n">Homo Felix Gran Cabernet Sauvignon</span><span class="p">R$ 220.00</span></div>
+<div class="card af3" data-n="homo felix gran malbec" data-p="220.00"><span class="n">Homo Felix Gran Malbec</span><span class="p">R$ 220.00</span></div>
+<div class="card af3" data-n="tundra - año 2018" data-p="220.00"><span class="n">Tundra - Año 2018</span><span class="p">R$ 220.00</span></div>
+<div class="card af3" data-n="alma negra orange" data-p="230.00"><span class="n">Alma Negra Orange</span><span class="p">R$ 230.00</span></div>
+<div class="card af3" data-n="susana balbo rose" data-p="230.00"><span class="n">Susana Balbo Rose</span><span class="p">R$ 230.00</span></div>
+<div class="card af3" data-n="susana balbo signature brioso" data-p="230.00"><span class="n">Susana Balbo Signature Brioso</span><span class="p">R$ 230.00</span></div>
+<div class="card af3" data-n="susana balbo white blend" data-p="230.00"><span class="n">Susana Balbo White Blend</span><span class="p">R$ 230.00</span></div>
+<div class="card af3" data-n="maldito malbec - colosso wines" data-p="230.00"><span class="n">Maldito Malbec - Colosso Wines</span><span class="p">R$ 230.00</span></div>
+<div class="card af3" data-n="mariflor cabernet sauvignon - michell rolland" data-p="235.00"><span class="n">Mariflor Cabernet Sauvignon - Michell Rolland</span><span class="p">R$ 235.00</span></div>
+<div class="card af3" data-n="susana balbo - benmarco expresivo" data-p="240.00"><span class="n">Susana Balbo - Benmarco Expresivo</span><span class="p">R$ 240.00</span></div>
+<div class="card af3" data-n="rutini coleccion pinot noir" data-p="240.00"><span class="n">Rutini Coleccion Pinot Noir</span><span class="p">R$ 240.00</span></div>
+<div class="card af3" data-n="lupa malbec 750cc" data-p="240.00"><span class="n">Lupa Malbec 750cc</span><span class="p">R$ 240.00</span></div>
+<div class="card af3" data-n="homo felix gran vin" data-p="240.00"><span class="n">Homo Felix Gran Vin</span><span class="p">R$ 240.00</span></div>
+<div class="card af3" data-n="cupra gran chardonnay" data-p="240.00"><span class="n">Cupra Gran Chardonnay</span><span class="p">R$ 240.00</span></div>
+<div class="card af3" data-n="bressia lagrima de canela" data-p="250.00"><span class="n">Bressia Lagrima De Canela</span><span class="p">R$ 250.00</span></div>
+<div class="card af3" data-n="bressia profundo" data-p="250.00"><span class="n">Bressia Profundo</span><span class="p">R$ 250.00</span></div>
+<div class="card af3" data-n="cinco sentidos gran reserva" data-p="260.00"><span class="n">Cinco Sentidos Gran Reserva</span><span class="p">R$ 260.00</span></div>
+<div class="card af3" data-n="vinyes ocults gran malbec" data-p="270.00"><span class="n">Vinyes Ocults Gran Malbec</span><span class="p">R$ 270.00</span></div>
+<div class="card af3" data-n="dv catena antartida malbec" data-p="275.00"><span class="n">Dv Catena Antartida Malbec</span><span class="p">R$ 275.00</span></div>
+<div class="card af3" data-n="cocodrilo blend - cobos" data-p="280.00"><span class="n">Cocodrilo Blend - Cobos</span><span class="p">R$ 280.00</span></div>
+<div class="card af3" data-n="monte quieto enlace blend" data-p="280.00"><span class="n">Monte Quieto Enlace Blend</span><span class="p">R$ 280.00</span></div>
+<div class="card af3" data-n="cupra incoronata rosé" data-p="280.00"><span class="n">Cupra Incoronata Rosé</span><span class="p">R$ 280.00</span></div>
+<div class="card af3" data-n="saint felicien rose" data-p="285.00"><span class="n">Saint Felicien Rose</span><span class="p">R$ 285.00</span></div>
+<div class="card af3" data-n="jauría blend - la azul" data-p="290.00"><span class="n">Jauría Blend - La Azul</span><span class="p">R$ 290.00</span></div>
+<div class="card af3" data-n="achaval ferrer quimera blanco blend 750cc" data-p="295.00"><span class="n">Achaval Ferrer Quimera Blanco Blend 750cc</span><span class="p">R$ 295.00</span></div>
+<div class="card af3" data-n="achaval ferrer quimera blend 750cc" data-p="295.00"><span class="n">Achaval Ferrer Quimera Blend 750cc</span><span class="p">R$ 295.00</span></div>
+<div class="card af3" data-n="la azul gran matilda cabernet franc" data-p="295.00"><span class="n">La Azul GRAN Matilda Cabernet Franc</span><span class="p">R$ 295.00</span></div>
+<div class="card af3" data-n="la azul gran matilda malbec" data-p="295.00"><span class="n">La Azul GRAN Matilda Malbec</span><span class="p">R$ 295.00</span></div>
+<div class="card af3" data-n="la azul gran merlot" data-p="295.00"><span class="n">La Azul GRAN Merlot</span><span class="p">R$ 295.00</span></div>
+<div class="card af3" data-n="la azul gran reserva blend" data-p="295.00"><span class="n">La Azul GRAN Reserva Blend</span><span class="p">R$ 295.00</span></div>
+<div class="card af3" data-n="zuccardi jose" data-p="300.00"><span class="n">Zuccardi Jose</span><span class="p">R$ 300.00</span></div>
+<div class="card af4" data-n="gran enemigo cab. franc cepillo" data-p="310.00"><span class="n">Gran Enemigo Cab. Franc Cepillo</span><span class="p">R$ 310.00</span></div>
+<div class="card af4" data-n="gran enemigo cab. franc chacayes" data-p="310.00"><span class="n">Gran Enemigo Cab. Franc Chacayes</span><span class="p">R$ 310.00</span></div>
+<div class="card af4" data-n="gran enemigo cabernet franc agrelo" data-p="310.00"><span class="n">Gran Enemigo Cabernet Franc Agrelo</span><span class="p">R$ 310.00</span></div>
+<div class="card af4" data-n="gran enemigo corte" data-p="310.00"><span class="n">Gran Enemigo Corte</span><span class="p">R$ 310.00</span></div>
+<div class="card af4" data-n="bressia piel negra pinot noir" data-p="310.00"><span class="n">Bressia Piel Negra Pinot Noir</span><span class="p">R$ 310.00</span></div>
+<div class="card af4" data-n="nicola catena bonarda" data-p="310.00"><span class="n">Nicola Catena Bonarda</span><span class="p">R$ 310.00</span></div>
+<div class="card af4" data-n="cupra gran malbec" data-p="315.00"><span class="n">Cupra Gran Malbec</span><span class="p">R$ 315.00</span></div>
+<div class="card af4" data-n="cupra gran pinot noir" data-p="315.00"><span class="n">Cupra Gran Pinot Noir</span><span class="p">R$ 315.00</span></div>
+<div class="card af4" data-n="gran enemigo cabernet franc gualtallary 2022 -" data-p="315.00"><span class="n">Gran Enemigo Cabernet Franc Gualtallary 2022 -</span><span class="p">R$ 315.00</span></div>
+<div class="card af4" data-n="cupra gran corte" data-p="320.00"><span class="n">Cupra Gran Corte</span><span class="p">R$ 320.00</span></div>
+<div class="card af4" data-n="luigi bosca - los nobles doc" data-p="325.00"><span class="n">Luigi Bosca - Los Nobles Doc</span><span class="p">R$ 325.00</span></div>
+<div class="card af4" data-n="lorca inspirado cabernet franc" data-p="330.00"><span class="n">Lorca Inspirado Cabernet Franc</span><span class="p">R$ 330.00</span></div>
+<div class="card af4" data-n="lorca inspirado cabernet sauvignon/cabernet franc" data-p="330.00"><span class="n">Lorca Inspirado Cabernet Sauvignon/Cabernet Franc</span><span class="p">R$ 330.00</span></div>
+<div class="card af4" data-n="lorca inspirado red blend" data-p="330.00"><span class="n">Lorca Inspirado Red Blend</span><span class="p">R$ 330.00</span></div>
+<div class="card af4" data-n="bramare cabernet s lujan de cuyo" data-p="330.00"><span class="n">Bramare Cabernet S Lujan De Cuyo</span><span class="p">R$ 330.00</span></div>
+<div class="card af4" data-n="bramare malbec lujan de cuyo" data-p="330.00"><span class="n">Bramare Malbec Lujan De Cuyo</span><span class="p">R$ 330.00</span></div>
+<div class="card af4" data-n="bramare malbec valle de uco" data-p="330.00"><span class="n">Bramare Malbec Valle de Uco</span><span class="p">R$ 330.00</span></div>
+<div class="card af4" data-n="montes alpha outers limits pinot noir" data-p="335.00"><span class="n">Montes Alpha Outers Limits Pinot Noir</span><span class="p">R$ 335.00</span></div>
+<div class="card af4" data-n="primus malbec - bga salentein" data-p="335.00"><span class="n">Primus Malbec - Bga Salentein</span><span class="p">R$ 335.00</span></div>
+<div class="card af4" data-n="luca beso de dante" data-p="340.00"><span class="n">Luca Beso De Dante</span><span class="p">R$ 340.00</span></div>
+<div class="card af4" data-n="winemaker bonarda - falasco" data-p="350.00"><span class="n">Winemaker Bonarda - Falasco</span><span class="p">R$ 350.00</span></div>
+<div class="card af4" data-n="winemaker cabernet franc - falasco" data-p="350.00"><span class="n">Winemaker Cabernet Franc - Falasco</span><span class="p">R$ 350.00</span></div>
+<div class="card af4" data-n="winemaker petit verdot - falasco" data-p="350.00"><span class="n">Winemaker Petit Verdot - Falasco</span><span class="p">R$ 350.00</span></div>
+<div class="card af4" data-n="winemaker pinot noir - falasco" data-p="350.00"><span class="n">Winemaker Pinot Noir - Falasco</span><span class="p">R$ 350.00</span></div>
+<div class="card af4" data-n="malcriado - mosquita muerta" data-p="350.00"><span class="n">Malcriado - Mosquita Muerta</span><span class="p">R$ 350.00</span></div>
+<div class="card af4" data-n="ltu malbec premium valle de uco" data-p="350.00"><span class="n">LTU Malbec Premium Valle de Uco</span><span class="p">R$ 350.00</span></div>
+<div class="card af4" data-n="las perdices - tinamu gran reserva 2019" data-p="360.00"><span class="n">Las Perdices - Tinamu Gran Reserva 2019</span><span class="p">R$ 360.00</span></div>
+<div class="card af4" data-n="enrique foster - firmado bonarda" data-p="370.00"><span class="n">Enrique Foster - Firmado Bonarda</span><span class="p">R$ 370.00</span></div>
+<div class="card af4" data-n="enrique foster - firmado malbec" data-p="370.00"><span class="n">Enrique Foster - Firmado Malbec</span><span class="p">R$ 370.00</span></div>
+<div class="card af4" data-n="yacochuya malbec" data-p="370.00"><span class="n">Yacochuya Malbec</span><span class="p">R$ 370.00</span></div>
+<div class="card af4" data-n="fin del mundo special blend" data-p="385.00"><span class="n">Fin del Mundo Special Blend</span><span class="p">R$ 385.00</span></div>
+<div class="card af4" data-n="judas malbec 750cc" data-p="385.00"><span class="n">Judas Malbec 750cc</span><span class="p">R$ 385.00</span></div>
+<div class="card af4" data-n="rutini antologia xxxviii (38)" data-p="385.00"><span class="n">Rutini Antologia XXXVIII (38)</span><span class="p">R$ 385.00</span></div>
+<div class="card af4" data-n="bressano chardonnay - falasco wines" data-p="395.00"><span class="n">Bressano Chardonnay - Falasco Wines</span><span class="p">R$ 395.00</span></div>
+<div class="card af4" data-n="bressano malbec - falasco wines" data-p="395.00"><span class="n">Bressano Malbec - Falasco Wines</span><span class="p">R$ 395.00</span></div>
+<div class="card af4" data-n="vistalba corte a" data-p="395.00"><span class="n">Vistalba Corte A</span><span class="p">R$ 395.00</span></div>
+<div class="card af5" data-n="bianchi maria carmen chardonnay" data-p="405.00"><span class="n">Bianchi Maria Carmen Chardonnay</span><span class="p">R$ 405.00</span></div>
+<div class="card af5" data-n="birth cabernet argentino - catena zapata" data-p="435.00"><span class="n">Birth Cabernet Argentino - Catena Zapata</span><span class="p">R$ 435.00</span></div>
+<div class="card af5" data-n="nicolas catena zapata 2021" data-p="440.00"><span class="n">Nicolas Catena Zapata 2021</span><span class="p">R$ 440.00</span></div>
+<div class="card af5" data-n="judas blend 750cc" data-p="465.00"><span class="n">Judas Blend 750cc</span><span class="p">R$ 465.00</span></div>
+<div class="card af5" data-n="bressia conjuro" data-p="470.00"><span class="n">Bressia Conjuro</span><span class="p">R$ 470.00</span></div>
+<div class="card af5" data-n="tapiz - black tears" data-p="470.00"><span class="n">Tapiz - Black Tears</span><span class="p">R$ 470.00</span></div>
+<div class="card af5" data-n="pulenta estate gran cabernet franc" data-p="480.00"><span class="n">Pulenta Estate Gran Cabernet Franc</span><span class="p">R$ 480.00</span></div>
+<div class="card af5" data-n="pulenta estate gran cabernet sauvignon" data-p="480.00"><span class="n">Pulenta Estate Gran Cabernet Sauvignon</span><span class="p">R$ 480.00</span></div>
+<div class="card af5" data-n="pulenta estate gran malbec" data-p="480.00"><span class="n">Pulenta Estate Gran Malbec</span><span class="p">R$ 480.00</span></div>
+<div class="card af5" data-n="pulenta estate gran merlot" data-p="480.00"><span class="n">Pulenta Estate Gran Merlot</span><span class="p">R$ 480.00</span></div>
+<div class="card af5" data-n="pulenta estate gran pinot noir" data-p="480.00"><span class="n">Pulenta Estate Gran Pinot Noir</span><span class="p">R$ 480.00</span></div>
+<div class="card af5" data-n="malbec argentino 750cc de catena zapata 2022/23 - madera x 4" data-p="490.00"><span class="n">Malbec Argentino 750cc de Catena Zapata 2022/23 - Madera x 4</span><span class="p">R$ 490.00</span></div>
+  </div>
 </div>
 
-<div class="price-filter">
-  <label>R$</label>
-  <input type="number" id="minPrice" placeholder="Mín" min="0" oninput="filterList()" />
-  <span>—</span>
-  <input type="number" id="maxPrice" placeholder="Máx" min="0" oninput="filterList()" />
-</div>
-
-<div class="stats-bar" id="statsBar">Carregando...</div>
-
-<div id="panel-all" class="tab-panel active">
-  <div class="wine-list" id="list-all"></div>
-</div>
-
-<div id="panel-select" class="tab-panel">
-  <div class="wine-list" id="list-select"></div>
+<div class="ws">
+  <div class="ctrl">
+    <input type="search" class="qinput" id="q-s" placeholder="&#128269; buscar por nome..." oninput="filt('s')">
+    <div class="prow">
+      <span>R$</span>
+      <input type="number" class="pinput" id="pmin-s" placeholder="Min" oninput="filt('s')">
+      <span>&#8212;</span>
+      <input type="number" class="pinput" id="pmax-s" placeholder="Max" oninput="filt('s')">
+    </div>
+    <div class="brow">
+      <select id="bsel-s" onchange="filt('s')">
+        <option value="">Todas as faixas</option>
+<option value="sf1">ate R$150 (1)</option>
+<option value="sf2">R$150-200 (13)</option>
+<option value="sf3">R$200-300 (10)</option>
+<option value="sf4">R$300-400 (7)</option>
+<option value="sf5">R$400-500 (1)</option>
+<option value="sf6">acima R$500 (3)</option>
+      </select>
+    </div>
+    <div class="stats" id="st-s">35 vinhos</div>
+  </div>
+  <div class="grid" id="g-s">
+<div class="card sf1" data-n="dv catena cabernet cabernet" data-p="150.00"><span class="n">Dv Catena Cabernet Cabernet</span><span class="p">R$ 150.00</span></div>
+<div class="card sf2" data-n="el enemigo bonarda" data-p="156.00"><span class="n">El Enemigo Bonarda</span><span class="p">R$ 156.00</span></div>
+<div class="card sf2" data-n="el enemigo cabernet franc 750cc" data-p="156.00"><span class="n">El Enemigo Cabernet Franc 750cc</span><span class="p">R$ 156.00</span></div>
+<div class="card sf2" data-n="el enemigo chardonnay" data-p="156.00"><span class="n">El Enemigo Chardonnay</span><span class="p">R$ 156.00</span></div>
+<div class="card sf2" data-n="el enemigo malbec 750 cc" data-p="156.00"><span class="n">El Enemigo Malbec 750 cc</span><span class="p">R$ 156.00</span></div>
+<div class="card sf2" data-n="alma negra chardonnay de ernesto catena" data-p="168.00"><span class="n">Alma Negra Chardonnay de Ernesto Catena</span><span class="p">R$ 168.00</span></div>
+<div class="card sf2" data-n="alma negra tinto de ernesto catena 750cc" data-p="174.00"><span class="n">Alma Negra Tinto de Ernesto Catena 750cc</span><span class="p">R$ 174.00</span></div>
+<div class="card sf2" data-n="dv catena blanco historico -" data-p="174.00"><span class="n">Dv Catena Blanco Historico -</span><span class="p">R$ 174.00</span></div>
+<div class="card sf2" data-n="dv catena tinto historico -" data-p="174.00"><span class="n">Dv Catena Tinto Historico -</span><span class="p">R$ 174.00</span></div>
+<div class="card sf2" data-n="angelica zapata cabernet franc" data-p="180.00"><span class="n">Angelica Zapata Cabernet Franc</span><span class="p">R$ 180.00</span></div>
+<div class="card sf2" data-n="angelica zapata cabernet sauvignon750cc" data-p="180.00"><span class="n">Angelica Zapata Cabernet Sauvignon750cc</span><span class="p">R$ 180.00</span></div>
+<div class="card sf2" data-n="angelica zapata chardonnay 750cc" data-p="180.00"><span class="n">Angelica Zapata Chardonnay 750cc</span><span class="p">R$ 180.00</span></div>
+<div class="card sf2" data-n="angelica zapata merlot" data-p="180.00"><span class="n">Angelica Zapata Merlot</span><span class="p">R$ 180.00</span></div>
+<div class="card sf2" data-n="angelica zapata malbec - caja carton" data-p="198.00"><span class="n">Angelica Zapata Malbec - Caja Carton</span><span class="p">R$ 198.00</span></div>
+<div class="card sf3" data-n="dv catena nicasia cabernet sauvignon" data-p="216.00"><span class="n">Dv Catena Nicasia Cabernet Sauvignon</span><span class="p">R$ 216.00</span></div>
+<div class="card sf3" data-n="luca chardonnay 750cc" data-p="222.00"><span class="n">Luca Chardonnay 750cc</span><span class="p">R$ 222.00</span></div>
+<div class="card sf3" data-n="luca pinot noir" data-p="222.00"><span class="n">Luca Pinot Noir</span><span class="p">R$ 222.00</span></div>
+<div class="card sf3" data-n="luca syrah" data-p="222.00"><span class="n">Luca Syrah</span><span class="p">R$ 222.00</span></div>
+<div class="card sf3" data-n="dv catena nicasia malbec" data-p="222.00"><span class="n">Dv Catena Nicasia Malbec</span><span class="p">R$ 222.00</span></div>
+<div class="card sf3" data-n="angelica zapata malbec - caja x 4 madera" data-p="234.00"><span class="n">Angelica Zapata Malbec - Caja x 4 Madera</span><span class="p">R$ 234.00</span></div>
+<div class="card sf3" data-n="dv catena vineyard adriana malbec" data-p="240.00"><span class="n">Dv Catena Vineyard Adriana Malbec</span><span class="p">R$ 240.00</span></div>
+<div class="card sf3" data-n="luca malbec 750cc" data-p="252.00"><span class="n">Luca Malbec 750cc</span><span class="p">R$ 252.00</span></div>
+<div class="card sf3" data-n="petit caro - laura catena" data-p="258.00"><span class="n">Petit Caro - Laura Catena</span><span class="p">R$ 258.00</span></div>
+<div class="card sf3" data-n="alma negra orange" data-p="276.00"><span class="n">Alma Negra Orange</span><span class="p">R$ 276.00</span></div>
+<div class="card sf4" data-n="dv catena antartida malbec" data-p="330.00"><span class="n">Dv Catena Antartida Malbec</span><span class="p">R$ 330.00</span></div>
+<div class="card sf4" data-n="gran enemigo cab. franc cepillo" data-p="372.00"><span class="n">Gran Enemigo Cab. Franc Cepillo</span><span class="p">R$ 372.00</span></div>
+<div class="card sf4" data-n="gran enemigo cab. franc chacayes" data-p="372.00"><span class="n">Gran Enemigo Cab. Franc Chacayes</span><span class="p">R$ 372.00</span></div>
+<div class="card sf4" data-n="gran enemigo cabernet franc agrelo" data-p="372.00"><span class="n">Gran Enemigo Cabernet Franc Agrelo</span><span class="p">R$ 372.00</span></div>
+<div class="card sf4" data-n="gran enemigo corte" data-p="372.00"><span class="n">Gran Enemigo Corte</span><span class="p">R$ 372.00</span></div>
+<div class="card sf4" data-n="nicola catena bonarda" data-p="372.00"><span class="n">Nicola Catena Bonarda</span><span class="p">R$ 372.00</span></div>
+<div class="card sf4" data-n="gran enemigo cabernet franc gualtallary 2022 -" data-p="378.00"><span class="n">Gran Enemigo Cabernet Franc Gualtallary 2022 -</span><span class="p">R$ 378.00</span></div>
+<div class="card sf5" data-n="luca beso de dante" data-p="408.00"><span class="n">Luca Beso De Dante</span><span class="p">R$ 408.00</span></div>
+<div class="card sf6" data-n="birth cabernet argentino - catena zapata" data-p="522.00"><span class="n">Birth Cabernet Argentino - Catena Zapata</span><span class="p">R$ 522.00</span></div>
+<div class="card sf6" data-n="nicolas catena zapata 2021" data-p="528.00"><span class="n">Nicolas Catena Zapata 2021</span><span class="p">R$ 528.00</span></div>
+<div class="card sf6" data-n="malbec argentino 750cc de catena zapata 2022/23 - madera x 4" data-p="588.00"><span class="n">Malbec Argentino 750cc de Catena Zapata 2022/23 - Madera x 4</span><span class="p">R$ 588.00</span></div>
+  </div>
 </div>
 
 <script>
-const WINES_RAW = [
-  ["Antucura Sv. Cabernet Franc", 100.48],
-  ["Antucura Sv. Cabernet Sauvignon", 100.48],
-  ["Antucura Sv. Malbec", 100.48],
-  ["Sunal Ilogico Criolla 750cc - SALTA", 103.09],
-  ["Sunal Ilogico Malbec 750cc - SALTA", 103.09],
-  ["Zuccardi Q Cabernet Franc", 103.22],
-  ["Zuccardi Q Cabernet Sauvignon", 103.22],
-  ["Zuccardi Q Chardonnay", 103.22],
-  ["Zuccardi Q Malbec", 103.22],
-  ["Calle Contastini Tocayos Cabernet Sauvignon - Cabernet Franc", 103.78],
-  ["Dv Catena Cabernet Cabernet", 105.00],
-  ["Rutini Coleccion Merlot", 105.17],
-  ["Fausto Cabernet Franc Malbec - Falasco wines", 107.69],
-  ["Fausto Malbec Falasco Wines", 107.69],
-  ["Las Canitas Familia Navarro Torre Sauvignon Blanc 750cc - CÓRDOBA", 109.13],
-  ["Mariflor Malbec - Michell Rolland", 109.38],
-  ["El Enemigo Bonarda", 109.50],
-  ["El Enemigo Cabernet Franc 750cc", 109.50],
-  ["El Enemigo Chardonnay", 109.50],
-  ["El Enemigo Malbec 750cc", 109.50],
-  ["Achaval Ferrer Cabernet Franc 750cc", 110.34],
-  ["Achaval Ferrer Cabernet Sauvignon 750cc", 110.34],
-  ["Achaval Ferrer Malbec 750cc", 110.34],
-  ["Achaval Ferrer Merlot", 110.34],
-  ["Achaval Ferrer Quimerino Blanco 750cc", 110.34],
-  ["Achaval Ferrer Quimerino Blend Tinto 750cc", 110.34],
-  ["Norton Lote Blanco", 110.50],
-  ["Trumpeter Malbec 1,5L", 110.63],
-  ["Numina Gran Corte", 111.03],
-  ["Norton Lote Negro Unique Edition", 111.31],
-  ["Aruma Malbec", 111.63],
-  ["San Pedro De Yacochuya Tinto", 111.88],
-  ["Durigutti Ediciones Unicas Blend Tinto", 112.22],
-  ["Marchiori & Barraud Mendoza Cabernet Sauvignon 750cc", 112.56],
-  ["Marchiori & Barraud Mendoza Malbec 750cc", 112.56],
-  ["Antucura Blend Selection", 113.29],
-  ["Alma Negra Chardonnay de Ernesto Catena", 114.38],
-  ["Piattelli SV Malbec Mdza", 115.00],
-  ["Piattelli SV Malbec Salta", 115.00],
-  ["Punta Corral Blend 750cc - JUJUY", 116.25],
-  ["Norton Altura White Blend", 116.69],
-  ["Puna Reserva Malbec", 118.31],
-  ["Luigi Bosca Rosado", 119.72],
-  ["Felino Chardonnay", 121.06],
-  ["Felino Malbec", 121.06],
-  ["Alma Negra Tinto de Ernesto Catena 750cc", 121.09],
-  ["Dv Catena Blanco Historico", 121.19],
-  ["Dv Catena Tinto Historico", 121.19],
-  ["Antonieta Rose (Falasco)", 121.44],
-  ["Vistalba Corte B", 122.84],
-  ["Angelica Zapata Cabernet Franc", 123.44],
-  ["Angelica Zapata Cabernet Sauvignon 750cc", 123.44],
-  ["Angelica Zapata Chardonnay 750cc", 123.44],
-  ["Angelica Zapata Merlot", 123.44],
-  ["Susana Balbo Signature Cabernet Sauvignon", 123.44],
-  ["Susana Balbo Torrontes", 123.44],
-  ["Susana Balbo Signature Malbec", 123.44],
-  ["La Azul Malbec Bag in Box 3L", 124.53],
-  ["Luigi Bosca DOC Sangre Malbec", 125.41],
-  ["Bressia Monteagrelo Cabernet Franc", 127.06],
-  ["Bressia Monteagrelo Cabernet Sauvignon", 127.06],
-  ["Bressia Monteagrelo Malbec", 127.06],
-  ["Bressia Monteagrelo Syrah", 127.06],
-  ["Carmelo Patti Cabernet Sauvignon", 128.13],
-  ["Carmelo Patti Malbec", 128.13],
-  ["Rutini Coleccion Chardonnay", 129.53],
-  ["Rutini Coleccion Cabernet Franc", 129.69],
-  ["Norton Lote Agrelo Malbec", 130.25],
-  ["Norton Lote Colonia Malbec 2021", 130.25],
-  ["Colosso Malbec - Colosso Wines", 134.19],
-  ["Escorihuela Gascon Pequeñas Producciones Cabernet Sauvignon", 134.50],
-  ["Escorihuela Gascon Pequeñas Producciones Chardonnay", 134.50],
-  ["Escorihuela Gascon Pequeñas Producciones Malbec", 134.50],
-  ["Escorihuela Gascon Pequeñas Producciones Pinot Noir", 134.50],
-  ["Escorihuela Gascon Pequeñas Producciones Cabernet Franc", 134.50],
-  ["Escorihuela Gascon Pequeñas Producciones Sauvignon Blanc", 134.50],
-  ["Escorihuela Gascon Pequeñas Producciones Syrah", 134.50],
-  ["Rutini Coleccion Cabernet Sauvignon", 137.69],
-  ["Angelica Zapata Malbec - Caja Carton", 138.28],
-  ["Pulenta Estate Cabernet Sauvignon", 139.75],
-  ["Pulenta Estate Malbec", 139.75],
-  ["Pulenta Estate Pinot Noir", 139.75],
-  ["Pulenta Estate Red Blend", 139.75],
-  ["Mariflor Pinot Noir - Michell Rolland", 139.84],
-  ["Claro Oscuro Gran Malbec 750cc", 144.59],
-  ["Claro Oscuro Gran Pinot Noir 750cc", 144.59],
-  ["Sikuri Syrah 750cc - JUJUY", 146.25],
-  ["Dv Catena Nicasia Cabernet Sauvignon", 148.75],
-  ["Zaha Cabernet Franc", 148.75],
-  ["Zaha Malbec", 148.75],
-  ["Las Canitas Juan Cruz Navarro Torre Gran Reserva Malbec 750cc - CÓRDOBA", 150.88],
-  ["Carmelo Patti Cabernet Franc", 150.97],
-  ["Luca Chardonnay 750cc", 153.13],
-  ["Luca Pinot Noir", 153.13],
-  ["Luca Syrah", 153.13],
-  ["Dv Catena Nicasia Malbec", 154.66],
-  ["Anaia Gran Assamblage", 162.22],
-  ["Angelica Zapata Malbec - Caja x 4 Madera", 162.44],
-  ["Las Canitas Vortice Pinot Noir de la Sierra 750cc - CÓRDOBA", 163.59],
-  ["Dv Catena Vineyard Adriana Malbec", 165.09],
-  ["Franc Dupont Cabernet Franc 750cc - JUJUY", 165.63],
-  ["Rutini Coleccion Malbec", 165.63],
-  ["Aminga Gran Vino Origen Blend - LA RIOJA", 166.06],
-  ["Tikal Amorio", 167.97],
-  ["Tikal Patriota", 167.97],
-  ["Barrabas Cabernet Franc", 170.22],
-  ["Siesta Malbec", 170.63],
-  ["Lui Harmony Cabernet Franc Agrelo (Gran Reserva)", 171.13],
-  ["Lui Harmony Gualtallary Malbec (Gran Reserva)", 171.13],
-  ["Lui Harmony Vista Flores Malbec (Gran Reserva)", 171.13],
-  ["Trapiche Gran Medalla Malbec", 173.01],
-  ["Luca Malbec 750cc", 173.44],
-  ["Tikal Jubilo", 175.78],
-  ["Tikal Natural", 175.78],
-  ["Hermandad Blend", 176.38],
-  ["Hermandad Chardonnay", 176.38],
-  ["Hermandad Malbec 750cc", 176.38],
-  ["Hermandad Merlot 750cc", 176.38],
-  ["Antucura Cuveé Vol de Nuit Blend", 178.16],
-  ["Antucura Cuveé Vol de Nuit Cabernet Franc", 178.16],
-  ["Kalos Cru Gran Malbec 750cc", 178.75],
-  ["Fin single vineyard Cabernet Franc", 180.63],
-  ["Fin single vineyard Malbec", 180.63],
-  ["Petit Caro - Laura Catena", 180.63],
-  ["Zuccardi Concreto", 182.56],
-  ["Zuccardi Emma", 182.56],
-  ["Zuccardi Tito", 182.56],
-  ["Homo Felix Gran Cabernet Sauvignon", 182.81],
-  ["Homo Felix Gran Malbec", 182.81],
-  ["Tundra - Ano 2018", 184.38],
-  ["Alma Negra Orange", 190.63],
-  ["Susana Balbo Rose", 190.63],
-  ["Susana Balbo Signature Brioso", 190.63],
-  ["Susana Balbo White Blend", 190.63],
-  ["Maldito Malbec - Colosso Wines", 191.78],
-  ["Mariflor Cabernet Sauvignon - Michell Rolland", 197.66],
-  ["Susana Balbo - Benmarco Expresivo", 199.31],
-  ["Rutini Coleccion Pinot Noir", 200.25],
-  ["Lupa Malbec 750cc", 200.94],
-  ["Homo Felix Gran Vin", 201.09],
-  ["Antucura Grand Vin", 201.36],
-  ["Cupra Gran Chardonnay", 202.50],
-  ["Bressia Lagrima De Canela", 210.81],
-  ["Bressia Profundo", 210.81],
-  ["Cinco Sentidos Gran Reserva", 216.22],
-  ["Pasacana Blend 750cc - JUJUY", 218.75],
-  ["Vinyes Ocults Gran Malbec", 226.88],
-  ["Dv Catena Antartida Malbec", 229.88],
-  ["Cocodrilo Blend - Cobos", 232.81],
-  ["Monte Quieto Enlace Blend", 232.88],
-  ["Montes Alpha Cabernet Sauvignon - CHILE", 234.00],
-  ["Montes Alpha Carmenere - CHILE", 234.00],
-  ["Montes Alpha Merlot - CHILE", 234.00],
-  ["Cupra Incoronata Rosé", 236.25],
-  ["Saint Felicien Rose", 237.50],
-  ["Jauría Blend - La Azul", 241.16],
-  ["Achaval Ferrer Quimera Blanco Blend 750cc", 247.25],
-  ["Achaval Ferrer Quimera Blend 750cc", 247.25],
-  ["La Azul GRAN Matilda Cabernet Franc", 247.41],
-  ["La Azul GRAN Matilda Malbec", 247.41],
-  ["La Azul GRAN Merlot", 247.41],
-  ["La Azul GRAN Reserva Blend", 247.41],
-  ["Zuccardi Jose", 250.43],
-  ["Gran Enemigo Cab. Franc Cepillo", 258.72],
-  ["Gran Enemigo Cab. Franc Chacayes", 258.72],
-  ["Gran Enemigo Cabernet Franc Agrelo", 258.72],
-  ["Gran Enemigo Corte", 258.72],
-  ["Bressia Piel Negra Pinot Noir", 260.03],
-  ["Las Canitas Vortice Sauvignon Blanc Reserva 750cc - CÓRDOBA", 261.25],
-  ["Nicola Catena Bonarda", 261.72],
-  ["Cupra Gran Malbec", 262.50],
-  ["Cupra Gran Pinot Noir", 262.50],
-  ["Gran Enemigo Cabernet Franc Gualtallary 2022", 263.88],
-  ["Cupra Gran Corte", 267.81],
-  ["Luigi Bosca - Los Nobles Doc", 272.53],
-  ["Lorca Inspirado Cabernet Franc", 277.94],
-  ["Lorca Inspirado Cabernet Sauvignon / Cabernet Franc", 277.94],
-  ["Lorca Inspirado Red Blend", 277.94],
-  ["Bramare Cabernet Sauvignon Lujan De Cuyo", 278.84],
-  ["Bramare Malbec Lujan De Cuyo", 278.84],
-  ["Bramare Malbec Valle de Uco", 278.84],
-  ["Montes Alpha Outers Limits Pinot Noir", 281.25],
-  ["Primus Malbec - Bga Salentein", 283.13],
-  ["Luca Beso De Dante", 285.00],
-  ["Montes Alpha Special Cuvee Sauvignon Blanc - CHILE", 287.13],
-  ["Las Canitas Flia Navarro Torre Gran Medalla Oro Blend 750cc - CÓRDOBA", 289.75],
-  ["Winemaker Bonarda - Falasco", 292.41],
-  ["Winemaker Cabernet Franc - Falasco", 292.41],
-  ["Winemaker Petit Verdot - Falasco", 292.41],
-  ["Winemaker Pinot Noir - Falasco", 292.41],
-  ["Malcriado - Mosquita Muerta", 294.84],
-  ["LTU Malbec Premium Valle de Uco", 295.00],
-  ["Las Perdices - Tinamu Gran Reserva 2019", 302.75],
-  ["Enrique Foster - Firmado Bonarda", 309.28],
-  ["Enrique Foster - Firmado Malbec", 309.28],
-  ["Yacochuya Malbec", 312.50],
-  ["Fin del Mundo Special Blend", 321.88],
-  ["Judas Malbec 750cc", 321.88],
-  ["Rutini Antologia XXXVIII (38)", 323.63],
-  ["Bressano Chardonnay - Falasco Wines", 330.31],
-  ["Bressano Malbec - Falasco Wines", 330.31],
-  ["Vistalba Corte A", 333.34],
-  ["Bianchi Maria Carmen Chardonnay", 341.25],
-  ["Malbec Argentino 750cc de Catena Zapata 2023 - Madera x6", 343.13],
-  ["Pasacana Integral 750cc - JUJUY", 357.50],
-  ["Birth Cabernet Argentino - Catena Zapata", 363.63],
-  ["Nicolas Catena Zapata 2021", 371.88],
-  ["Judas Blend 750cc", 391.75],
-  ["Antucura Colección Blend", 393.10],
-  ["Antucura Colección Cabernet Franc", 393.10],
-  ["Bressia Conjuro", 394.38],
-  ["Tapiz - Black Tears", 396.56],
-  ["Pulenta Estate Gran Cabernet Franc", 402.19],
-  ["Pulenta Estate Gran Cabernet Sauvignon", 402.19],
-  ["Pulenta Estate Gran Malbec", 402.19],
-  ["Pulenta Estate Gran Merlot", 402.19],
-  ["Pulenta Estate Gran Pinot Noir", 402.19],
-  ["Malbec Argentino 750cc de Catena Zapata 2022 - Madera x 4", 412.50],
-  ["Malbec Argentino 750cc de Catena Zapata 2022 - Madera x6", 412.50],
-  ["Antucura Colección Merlot", 415.63],
-  ["Alma Negra Tinto de Ernesto Catena 1,5L - MAGNUM", 434.38],
-  ["Montes Alpha Cabernet Sauvignon - (madera 30 anos) CHILE", 439.47],
-  ["Tapiz - Las Notas", 442.50],
-  ["Tapiz - Retrato", 442.50],
-  ["Achaval Ferrer Singular Carmenere 750cc", 475.97],
-  ["Achaval Ferrer Singular Chardonnay 750cc", 475.97],
-  ["Achaval Ferrer Singular Merlot 750cc", 475.97],
-  ["Achaval Ferrer Singular Petit Verdot 750cc", 475.97],
-  ["Achaval Ferrer Singular Syrah 750cc", 475.97],
-  ["Enzo Bianchi Corte", 496.88],
-  ["Enzo Bianchi Malbec", 496.88]
-];
+function filt(prefix) {
+  var qEl    = document.getElementById('q-' + prefix);
+  var pminEl = document.getElementById('pmin-' + prefix);
+  var pmaxEl = document.getElementById('pmax-' + prefix);
+  var bselEl = document.getElementById('bsel-' + prefix);
+  var stEl   = document.getElementById('st-' + prefix);
+  var grid   = document.getElementById('g-' + prefix);
 
-// Keywords for the selection list
-const SELECT_KEYWORDS = ["catena", "enemigo", "luca", "zapata", "angelica", "alma negra"];
+  var q    = qEl ? qEl.value.trim().toLowerCase() : '';
+  var pmin = pminEl ? parseFloat(pminEl.value) : NaN;
+  var pmax = pmaxEl ? parseFloat(pmaxEl.value) : NaN;
+  var band = bselEl ? bselEl.value : '';
 
-// Build data objects
-const allWines = WINES_RAW.map(r => ({ name: r[0], brl: r[1] }));
+  var words = q ? q.split(/\s+/) : [];
+  var cards = grid.children;
+  var shown = 0;
+  var total = cards.length;
 
-const selectWines = allWines.filter(w => {
-  const lower = w.name.toLowerCase();
-  return SELECT_KEYWORDS.some(k => lower.includes(k));
-});
+  for (var i = 0; i < total; i++) {
+    var c  = cards[i];
+    var cn = c.getAttribute('data-n') || '';
+    var cp = parseFloat(c.getAttribute('data-p')) || 0;
+    var cl = c.className;
+    var ok = true;
 
-// State
-let sortDir = 'asc';
-let currentTab = 'all';
+    if (words.length) {
+      for (var w = 0; w < words.length; w++) {
+        if (cn.indexOf(words[w]) < 0) { ok = false; break; }
+      }
+    }
+    if (ok && !isNaN(pmin) && cp < pmin) ok = false;
+    if (ok && !isNaN(pmax) && cp > pmax) ok = false;
+    if (ok && band !== '') {
+      if (cl.indexOf(band) < 0) ok = false;
+    }
 
-function fmt_brl(n) {
-  return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function highlight(text, query) {
-  if (!query) return text;
-  const words = query.trim().split(/\s+/).filter(Boolean);
-  let result = text;
-  words.forEach(word => {
-    const re = new RegExp('(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
-    result = result.replace(re, '<span class="highlight">$1</span>');
-  });
-  return result;
-}
-
-function buildCards(wines, query) {
-  if (wines.length === 0) {
-    return `<div class="no-results">
-      <div class="icon">🍾</div>
-      <p>Nenhum vinho encontrado para "<strong>${query}</strong>"</p>
-    </div>`;
+    c.style.display = ok ? '' : 'none';
+    if (ok) shown++;
   }
 
-  return wines.map(w => {
-    const nameHtml = highlight(w.name, query);
-    return `<div class="wine-card">
-      <div class="wine-name">${nameHtml}</div>
-      <div class="wine-price">${fmt_brl(w.brl)}</div>
-    </div>`;
-  }).join('');
-}
-
-function getFilteredSorted(source, query) {
-  let list = source.slice();
-
-  // Text filter
-  if (query) {
-    const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    list = list.filter(w => words.every(word => w.name.toLowerCase().includes(word)));
+  if (stEl) {
+    stEl.textContent = shown === total
+      ? total + ' vinhos'
+      : shown + ' de ' + total + ' vinhos';
   }
-
-  // Price range filter
-  const minVal = parseFloat(document.getElementById('minPrice').value);
-  const maxVal = parseFloat(document.getElementById('maxPrice').value);
-  if (!isNaN(minVal)) list = list.filter(w => w.brl >= minVal);
-  if (!isNaN(maxVal)) list = list.filter(w => w.brl <= maxVal);
-
-  // Sort
-  list.sort((a, b) => sortDir === 'asc' ? a.brl - b.brl : b.brl - a.brl);
-  return list;
 }
-
-function filterList() {
-  const query = document.getElementById('searchInput').value;
-  const source = currentTab === 'all' ? allWines : selectWines;
-  const listId = currentTab === 'all' ? 'list-all' : 'list-select';
-
-  const filtered = getFilteredSorted(source, query);
-  document.getElementById(listId).innerHTML = buildCards(filtered, query);
-
-  const total = source.length;
-  const shown = filtered.length;
-  document.getElementById('statsBar').textContent =
-    shown === total
-      ? `${total} vinhos`
-      : `${shown} de ${total} vinhos`;
-}
-
-function toggleSort() {
-  sortDir = sortDir === 'asc' ? 'desc' : 'asc';
-  document.getElementById('sortBtn').textContent = sortDir === 'asc' ? 'Preço ↑' : 'Preço ↓';
-  filterList();
-}
-
-function switchTab(tab) {
-  currentTab = tab;
-  document.querySelectorAll('.tab-btn').forEach((b, i) => {
-    b.classList.toggle('active', (i === 0 && tab === 'all') || (i === 1 && tab === 'select'));
-  });
-  document.getElementById('panel-all').classList.toggle('active', tab === 'all');
-  document.getElementById('panel-select').classList.toggle('active', tab === 'select');
-  document.getElementById('searchInput').value = '';
-  document.getElementById('minPrice').value = '';
-  document.getElementById('maxPrice').value = '';
-  filterList();
-}
-
-// Init
-filterList();
 </script>
 </body>
 </html>
